@@ -8,6 +8,8 @@
  * "vacante" -- para poder reutilizarse en un futuro formulario público
  * distinto sin cambiar el componente.
  */
+import Link from "next/link";
+
 export default function DataConsentCheckbox({
   name = "data_consent",
 }: {
@@ -24,7 +26,11 @@ export default function DataConsentCheckbox({
       <span>
         Autorizo el tratamiento de mis datos personales conforme a la Ley
         172-13 de Protección de Datos Personales de República Dominicana,
-        con el único fin de evaluar mi postulación.{" "}
+        con el único fin de evaluar mi postulación. Consulta nuestra{" "}
+        <Link href="/privacidad" target="_blank" className="underline">
+          Política de Privacidad
+        </Link>
+        .{" "}
         <span className="text-red-500">*</span>
       </span>
     </label>

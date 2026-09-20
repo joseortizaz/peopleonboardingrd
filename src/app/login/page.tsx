@@ -14,7 +14,9 @@ export default async function LoginPage({
       <div className="w-full max-w-md space-y-8 rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
         <div>
           <h1 className="text-2xl font-semibold text-gray-900">
-            People Onboarding RD
+            <Link href="/" className="hover:text-gray-700">
+              People Onboarding RD
+            </Link>
           </h1>
           <p className="mt-1 text-sm text-gray-500">
             Ingresa a tu cuenta o crea una nueva.
@@ -76,6 +78,25 @@ export default async function LoginPage({
               autoComplete="current-password"
             />
           </div>
+
+          <label className="flex items-start gap-2 text-xs text-gray-500">
+            <input
+              name="terms_accepted"
+              type="checkbox"
+              className="mt-0.5 rounded border-gray-300"
+            />
+            <span>
+              Al registrarme, acepto los{" "}
+              <Link href="/terminos" target="_blank" className="underline hover:text-gray-700">
+                Términos y Condiciones
+              </Link>{" "}
+              y la{" "}
+              <Link href="/privacidad" target="_blank" className="underline hover:text-gray-700">
+                Política de Privacidad
+              </Link>{" "}
+              (solo aplica para crear una cuenta nueva).
+            </span>
+          </label>
 
           <div className="flex gap-3 pt-2">
             <button

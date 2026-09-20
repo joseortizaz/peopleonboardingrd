@@ -479,6 +479,12 @@ export default async function Home({
             <Link href="/precios" className="hover:text-gray-700">
               Planes
             </Link>
+            <Link href="/privacidad" className="hover:text-gray-700">
+              Política de Privacidad
+            </Link>
+            <Link href="/terminos" className="hover:text-gray-700">
+              Términos y Condiciones
+            </Link>
             <a href="#contacto" className="hover:text-gray-700">
               Contacto
             </a>
