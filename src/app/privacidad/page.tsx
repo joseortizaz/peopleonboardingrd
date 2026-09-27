@@ -132,6 +132,12 @@ export default function PoliticaPrivacidadPage() {
               <strong>Resend</strong> — envío de correo transaccional
               (confirmaciones de cuenta, notificaciones del sistema).
             </li>
+            <li>
+              <strong>Google Analytics</strong> — estadísticas de uso del
+              sitio (páginas visitadas, origen del tráfico), con fines
+              exclusivamente estadísticos y sin identificar personalmente a
+              quien visita el sitio.
+            </li>
           </ul>
         </Section>
 
