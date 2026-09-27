@@ -1,7 +1,42 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import DataConsentCheckbox from "@/components/DataConsentCheckbox";
 import { applyToVacancy } from "./actions";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const supabase = await createClient();
+  const { data: vacancy } = await supabase
+    .from("vacancies")
+    .select("title, description, status")
+    .eq("slug", slug)
+    .eq("status", "published")
+    .maybeSingle();
+
+  if (!vacancy) {
+    return { title: "Vacante no encontrada" };
+  }
+
+  const description = vacancy.description
+    ? vacancy.description.slice(0, 160)
+    : `Aplica a la vacante de ${vacancy.title} a través de People Onboarding RD.`;
+
+  return {
+    title: vacancy.title,
+    description,
+    alternates: { canonical: `/apply/${slug}` },
+    openGraph: {
+      title: vacancy.title,
+      description,
+      type: "website",
+    },
+  };
+}
 
 export default async function ApplyPage({
   params,

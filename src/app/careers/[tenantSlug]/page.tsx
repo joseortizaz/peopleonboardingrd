@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -15,6 +16,38 @@ type PublicVacancy = {
   slug: string;
   description: string | null;
 };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ tenantSlug: string }>;
+}): Promise<Metadata> {
+  const { tenantSlug } = await params;
+  const supabase = await createClient();
+  const { data: tenantRows } = await supabase.rpc("get_public_tenant_by_slug", {
+    p_slug: tenantSlug,
+  });
+  const tenant = (tenantRows as PublicTenant[] | null)?.[0] ?? null;
+
+  if (!tenant) {
+    return { title: "Vacantes no encontradas" };
+  }
+
+  const title = `Vacantes en ${tenant.name}`;
+  const description = `Conoce las posiciones abiertas actualmente en ${tenant.name} y aplica en línea.`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/careers/${tenant.slug}` },
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      images: tenant.logo_url ? [{ url: tenant.logo_url }] : undefined,
+    },
+  };
+}
 
 export default async function CareersPage({
   params,

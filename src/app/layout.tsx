@@ -13,10 +13,44 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const SITE_URL = "https://www.peopleonboardingrd.com";
+const SITE_TITLE =
+  "People Onboarding RD — Gestión de RR.HH. para empresas dominicanas";
+const SITE_DESCRIPTION =
+  "Suite de gestión humana para empresas dominicanas y firmas de outsourcing de RR.HH.: reclutamiento, nómina, asistencia, beneficios, desempeño y documentos, con las reglas laborales de República Dominicana integradas.";
+
 export const metadata: Metadata = {
-  title: "People Onboarding RD — Gestión de RR.HH. para empresas dominicanas",
-  description:
-    "Suite de gestión humana para empresas dominicanas y firmas de outsourcing de RR.HH.: reclutamiento, nómina, asistencia, beneficios, desempeño y documentos, con las reglas laborales de República Dominicana integradas.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_TITLE,
+    template: "%s — People Onboarding RD",
+  },
+  description: SITE_DESCRIPTION,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "es_DO",
+    url: SITE_URL,
+    siteName: "People Onboarding RD",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: "/hero-dashboard.jpg",
+        width: 1568,
+        height: 709,
+        alt: "Panel de People Onboarding RD mostrando los módulos de gestión humana",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ["/hero-dashboard.jpg"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -95,8 +95,33 @@ export default async function Home({
 }) {
   const query = await searchParams;
 
+  const organizationJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "People Onboarding RD",
+    url: "https://www.peopleonboardingrd.com",
+    logo: "https://www.peopleonboardingrd.com/icon.svg",
+    description:
+      "Suite de gestión humana para empresas dominicanas y firmas de outsourcing de RR.HH.",
+    email: CONTACT_EMAIL,
+    parentOrganization: {
+      "@type": "Organization",
+      name: "Narnia Tech Solution, SRL",
+    },
+    address: {
+      "@type": "PostalAddress",
+      addressCountry: "DO",
+    },
+  };
+
   return (
-    <div className="min-h-screen bg-white text-gray-900">
+    <>
+      <script
+        type="application/ld+json"
+        // eslint-disable-next-line react/no-danger
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+      />
+      <div className="min-h-screen bg-white text-gray-900">
       {/* ===== Header ===== */}
       <header className="sticky top-0 z-40 border-b border-gray-100 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
@@ -496,6 +521,7 @@ export default async function Home({
       </footer>
 
       <WhatsAppFloatingButton />
-    </div>
+      </div>
+    </>
   );
 }

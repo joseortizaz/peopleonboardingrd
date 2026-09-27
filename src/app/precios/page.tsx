@@ -1,5 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = {
+  title: "Planes y precios",
+  description:
+    "Conoce los planes de People Onboarding RD para gestionar nómina, reclutamiento, asistencia y beneficios de tu empresa en República Dominicana.",
+  alternates: { canonical: "/precios" },
+};
 
 const currency = new Intl.NumberFormat("es-DO", {
   style: "currency",

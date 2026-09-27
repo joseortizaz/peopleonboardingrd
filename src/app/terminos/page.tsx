@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Términos y Condiciones",
+  description:
+    "Términos y Condiciones de uso de People Onboarding RD, la plataforma de gestión de RR.HH. de Narnia Tech Solution, SRL.",
+  alternates: { canonical: "/terminos" },
+};
 
 const CONTACT_EMAIL = "info@narniats.com";
 const LAST_UPDATED = "20 de septiembre de 2026";

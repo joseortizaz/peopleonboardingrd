@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Política de Privacidad",
+  description:
+    "Política de Privacidad de People Onboarding RD, conforme a la Ley 172-13 de Protección de Datos Personales de República Dominicana.",
+  alternates: { canonical: "/privacidad" },
+};
 
 const CONTACT_EMAIL = "info@narniats.com";
 const LAST_UPDATED = "20 de septiembre de 2026";
