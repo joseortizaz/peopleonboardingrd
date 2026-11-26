@@ -74,6 +74,13 @@ const COLOR_STYLES = {
     activeBg: "bg-orange-50",
     itemHover: "hover:bg-orange-50 hover:text-orange-700",
   },
+  slate: {
+    dot: "bg-slate-500",
+    text: "text-slate-700",
+    hoverText: "hover:text-slate-700",
+    activeBg: "bg-slate-50",
+    itemHover: "hover:bg-slate-50 hover:text-slate-700",
+  },
 } as const;
 
 // Agrupación pensada para reducir ~19 enlaces sueltos a unos pocos menús con
@@ -251,6 +258,7 @@ export function TopNav({
           <NavSingle href="/app/documentos" label="Documentos" color="amber" />
           <NavSingle href="/app/portal-cliente/gestionar" label="Portal del cliente" color="teal" />
           <NavSingle href="/app/actividad" label="Registro de actividad" color="orange" />
+          <NavSingle href="/app/auditoria" label="Auditoría" color="slate" />
         </>
       )}
 
