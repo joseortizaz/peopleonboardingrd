@@ -76,7 +76,7 @@ export default function HeroDashboardMockup() {
       </svg>
 
       {/* ===== Laptop ===== */}
-      <div className="overflow-hidden rounded-t-2xl border-[10px] border-b-0 border-slate-800 bg-white shadow-2xl">
+      <div className="relative overflow-hidden rounded-t-2xl border-[10px] border-b-0 border-slate-800 bg-white shadow-2xl mr-16">
         <div className="flex h-[300px] sm:h-[340px]">
           {/* Sidebar */}
           <div className="hidden w-[108px] shrink-0 flex-col bg-slate-900 px-2 py-3 sm:flex">
@@ -91,11 +91,11 @@ export default function HeroDashboardMockup() {
             <p className="mb-2.5 px-1 text-[6px] leading-tight text-slate-400">
               Gestión Humana &amp; Outsourcing
             </p>
-            <nav className="space-y-0.5">
+            <nav className="space-y-2">
               {SIDEBAR_ITEMS.map((item) => (
                 <div
                   key={item.label}
-                  className={`truncate rounded px-1.5 py-1 text-[7px] leading-tight ${
+                  className={`truncate rounded px-1.5 py-2.5 text-[7px] leading-tight ${
                     item.active ? "bg-indigo-600 font-medium text-white" : "text-slate-300"
                   }`}
                 >
@@ -242,11 +242,11 @@ export default function HeroDashboardMockup() {
           </div>
         </div>
       </div>
-      <div className="h-4 rounded-b-xl bg-gradient-to-b from-slate-700 to-slate-800 shadow-lg" />
+      <div className="relative mr-16 h-4 rounded-b-xl bg-gradient-to-b from-slate-700 to-slate-800 shadow-lg" />
       <div className="mx-auto h-1.5 w-28 rounded-b-md bg-slate-400/60" />
 
       {/* ===== Teléfono ===== */}
-      <div className="absolute -bottom-14 -right-14 hidden w-28 overflow-hidden rounded-[1.1rem] border-[5px] border-slate-800 bg-white shadow-2xl sm:block">
+      <div className="absolute bottom-0 right-0 hidden w-28 overflow-hidden rounded-[1.1rem] border-[5px] border-slate-800 bg-white shadow-2xl sm:block">
         <div className="flex items-center justify-between bg-slate-900 px-2 py-1.5">
           <span className="text-[7px] font-bold text-white">PeopleOn</span>
           <span className="space-y-0.5">
