@@ -1,17 +1,8 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentTenant, isManagerRole } from "@/lib/supabase/tenant";
-import { getVideoEmbedUrl } from "@/lib/video";
-import {
-  createCourse,
-  deleteCourse,
-  updateCourseVideo,
-  uploadCourseMaterial,
-  deleteCourseMaterial,
-  enrollEmployee,
-  deleteEnrollment,
-} from "./actions";
-import DownloadMaterialButton from "./DownloadMaterialButton";
+import { createCourse, deleteCourse, enrollEmployee, deleteEnrollment } from "./actions";
 
 const statusLabel: Record<string, string> = {
   pendiente: "Pendiente",
@@ -48,12 +39,6 @@ function dueDateBadge(dueDate: string | null, status: string) {
   return null;
 }
 
-const fileSizeFmt = (bytes: number | null) => {
-  if (!bytes) return "";
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-};
-
 const categorySuggestions = [
   "Liderazgo",
   "Seguridad ocupacional",
@@ -75,7 +60,7 @@ export default async function CapacitacionPage({
 
   const supabase = await createClient();
 
-  const [{ data: employees }, { data: courses }, { data: enrollments }, { data: materials }] =
+  const [{ data: employees }, { data: courses }, { data: enrollments }, { data: lessons }] =
     await Promise.all([
       supabase
         .from("employees")
@@ -85,7 +70,7 @@ export default async function CapacitacionPage({
         .order("full_name", { ascending: true }),
       supabase
         .from("training_courses")
-        .select("id, name, description, category, duration_hours, counts_toward_infotep, video_url")
+        .select("id, name, description, category, duration_hours, counts_toward_infotep")
         .eq("tenant_id", tenant.id)
         .order("created_at", { ascending: false }),
       supabase
@@ -96,10 +81,9 @@ export default async function CapacitacionPage({
         .eq("tenant_id", tenant.id)
         .order("created_at", { ascending: false }),
       supabase
-        .from("training_course_materials")
-        .select("id, course_id, title, file_name, file_size, storage_path, created_at")
-        .eq("tenant_id", tenant.id)
-        .order("created_at", { ascending: true }),
+        .from("training_lessons")
+        .select("id, course_id")
+        .eq("tenant_id", tenant.id),
     ]);
 
   const infotepHoursByEmployee = new Map<string, number>();
@@ -126,11 +110,9 @@ export default async function CapacitacionPage({
     (e) => dueDateBadge(e.due_date, e.status) !== null
   ).length;
 
-  const materialsByCourse = new Map<string, NonNullable<typeof materials>>();
-  (materials ?? []).forEach((m) => {
-    const list = materialsByCourse.get(m.course_id) ?? [];
-    list.push(m);
-    materialsByCourse.set(m.course_id, list);
+  const lessonCountByCourse = new Map<string, number>();
+  (lessons ?? []).forEach((l) => {
+    lessonCountByCourse.set(l.course_id, (lessonCountByCourse.get(l.course_id) ?? 0) + 1);
   });
 
   const createCourseForTenant = createCourse.bind(null, tenant.id);
@@ -140,8 +122,8 @@ export default async function CapacitacionPage({
     <div className="mx-auto max-w-4xl px-6 py-10">
       <h1 className="text-xl font-semibold text-gray-900">Capacitación — {tenant.name}</h1>
       <p className="mt-1 text-sm text-gray-500">
-        Catálogo de cursos, contenido propio (video y material adjunto), inscripción de empleados
-        y horas INFOTEP acumuladas.
+        Catálogo de cursos, lecciones (enlaces, archivos, lecturas y evaluaciones
+        autocorregibles), inscripción de empleados y horas INFOTEP acumuladas.
         {dueSoonCount > 0 && (
           <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
             {dueSoonCount} inscripción(es) vencida(s) o por vencer
@@ -198,15 +180,6 @@ export default async function CapacitacionPage({
             <input name="counts_toward_infotep" type="checkbox" defaultChecked />
             Cuenta para INFOTEP
           </label>
-          <div className="min-w-[200px] flex-1">
-            <label className="block text-xs text-gray-500">Video (opcional)</label>
-            <input
-              name="video_url"
-              type="url"
-              placeholder="Enlace de YouTube, Vimeo, etc."
-              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
-            />
-          </div>
           <input
             name="description"
             type="text"
@@ -220,123 +193,45 @@ export default async function CapacitacionPage({
             Crear curso
           </button>
         </form>
+        <p className="mt-2 text-xs text-gray-400">
+          Después de crear el curso, entra a &quot;Editar contenido&quot; para armar sus
+          lecciones (enlaces, archivos, lecturas y evaluaciones), en el orden que quieras.
+        </p>
 
         <div className="mt-4 divide-y divide-gray-100 border-t border-gray-100">
           {(courses ?? []).length === 0 && (
             <p className="py-3 text-sm text-gray-500">Aún no hay cursos en el catálogo.</p>
           )}
           {(courses ?? []).map((c) => {
-            const updateVideo = updateCourseVideo.bind(null, c.id);
-            const uploadMaterial = uploadCourseMaterial.bind(null, tenant.id, c.id);
-            const embedUrl = c.video_url ? getVideoEmbedUrl(c.video_url) : null;
-            const courseMaterials = materialsByCourse.get(c.id) ?? [];
+            const lessonCount = lessonCountByCourse.get(c.id) ?? 0;
             return (
-              <div key={c.id} className="py-4 text-sm">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="font-medium text-gray-900">
-                      {c.name}
-                      {c.category && (
-                        <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
-                          {c.category}
-                        </span>
-                      )}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {c.duration_hours} hora(s)
-                      {c.counts_toward_infotep ? " · cuenta para INFOTEP" : ""}
-                      {c.description ? ` · ${c.description}` : ""}
-                    </p>
-                  </div>
-                  <form action={deleteCourse.bind(null, c.id)}>
-                    <button className="shrink-0 text-xs text-red-600 hover:underline">Eliminar</button>
-                  </form>
+              <div key={c.id} className="flex items-center justify-between gap-3 py-4 text-sm">
+                <div>
+                  <p className="font-medium text-gray-900">
+                    {c.name}
+                    {c.category && (
+                      <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
+                        {c.category}
+                      </span>
+                    )}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {c.duration_hours} hora(s)
+                    {c.counts_toward_infotep ? " · cuenta para INFOTEP" : ""}
+                    {c.description ? ` · ${c.description}` : ""}
+                    {" · "}
+                    {lessonCount === 0 ? "sin lecciones todavía" : `${lessonCount} lección(es)`}
+                  </p>
                 </div>
-
-                <div className="mt-3 rounded-lg bg-gray-50 p-3">
-                  <p className="text-xs font-medium uppercase text-gray-500">Video</p>
-                  {embedUrl ? (
-                    <div className="mt-2 aspect-video max-w-md overflow-hidden rounded-md">
-                      <iframe
-                        src={embedUrl}
-                        className="h-full w-full"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                      />
-                    </div>
-                  ) : c.video_url ? (
-                    <a
-                      href={c.video_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-1 inline-block text-xs text-gray-700 hover:underline"
-                    >
-                      Ver video ↗
-                    </a>
-                  ) : (
-                    <p className="mt-1 text-xs text-gray-400">Sin video asignado.</p>
-                  )}
-                  <form action={updateVideo} className="mt-2 flex flex-wrap items-center gap-2">
-                    <input
-                      name="video_url"
-                      type="url"
-                      defaultValue={c.video_url ?? ""}
-                      placeholder="Enlace de YouTube, Vimeo, etc."
-                      className="min-w-[220px] flex-1 rounded-md border border-gray-300 px-2 py-1 text-xs"
-                    />
-                    <button
-                      type="submit"
-                      className="rounded-md border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-100"
-                    >
-                      Guardar video
-                    </button>
-                  </form>
-                </div>
-
-                <div className="mt-2 rounded-lg bg-gray-50 p-3">
-                  <p className="text-xs font-medium uppercase text-gray-500">Material adjunto</p>
-                  {courseMaterials.length === 0 && (
-                    <p className="mt-1 text-xs text-gray-400">Sin material adjunto todavía.</p>
-                  )}
-                  <ul className="mt-1 space-y-1">
-                    {courseMaterials.map((m) => (
-                      <li key={m.id} className="flex items-center justify-between gap-2 text-xs">
-                        <span className="text-gray-700">
-                          {m.title}
-                          <span className="text-gray-400"> · {m.file_name} {fileSizeFmt(m.file_size)}</span>
-                        </span>
-                        <span className="flex shrink-0 items-center gap-2">
-                          <DownloadMaterialButton materialId={m.id} />
-                          <form action={deleteCourseMaterial.bind(null, m.id, m.storage_path)}>
-                            <button className="text-red-600 hover:underline">Eliminar</button>
-                          </form>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                  <form
-                    action={uploadMaterial}
-                    className="mt-2 flex flex-wrap items-center gap-2"
+                <div className="flex shrink-0 items-center gap-3">
+                  <Link
+                    href={`/app/capacitacion/${c.id}`}
+                    className="text-xs font-medium text-gray-700 hover:underline"
                   >
-                    <input
-                      name="title"
-                      type="text"
-                      placeholder="Título del material"
-                      required
-                      className="min-w-[160px] rounded-md border border-gray-300 px-2 py-1 text-xs"
-                    />
-                    <input
-                      name="file"
-                      type="file"
-                      required
-                      className="text-xs"
-                    />
-                    <button
-                      type="submit"
-                      className="rounded-md border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-100"
-                    >
-                      Subir material
-                    </button>
+                    Editar contenido
+                  </Link>
+                  <form action={deleteCourse.bind(null, c.id)}>
+                    <button className="text-xs text-red-600 hover:underline">Eliminar</button>
                   </form>
                 </div>
               </div>

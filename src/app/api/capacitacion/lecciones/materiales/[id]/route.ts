@@ -10,22 +10,22 @@ export async function GET(
   const { id } = await params;
   const supabase = await createClient();
 
-  const { data: material } = await supabase
-    .from("training_course_materials")
+  const { data: file } = await supabase
+    .from("training_lesson_files")
     .select("storage_path, file_name")
     .eq("id", id)
     .maybeSingle();
 
-  if (!material) {
+  if (!file) {
     return NextResponse.json(
-      { error: "Material no encontrado" },
+      { error: "Archivo no encontrado" },
       { status: 404 }
     );
   }
 
   const { data: signed, error } = await supabase.storage
     .from("training-materials")
-    .createSignedUrl(material.storage_path, 60, { download: material.file_name });
+    .createSignedUrl(file.storage_path, 60, { download: file.file_name });
 
   if (error || !signed) {
     return NextResponse.json(
@@ -34,5 +34,5 @@ export async function GET(
     );
   }
 
-  return NextResponse.json({ url: signed.signedUrl, fileName: material.file_name });
+  return NextResponse.json({ url: signed.signedUrl, fileName: file.file_name });
 }

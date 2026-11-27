@@ -5,9 +5,11 @@ import { useState } from "react";
 export default function DownloadMaterialButton({
   materialId,
   label = "Descargar",
+  endpoint = "/api/capacitacion/lecciones/materiales",
 }: {
   materialId: string;
   label?: string;
+  endpoint?: string;
 }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -16,7 +18,7 @@ export default function DownloadMaterialButton({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/capacitacion/materiales/${materialId}`, {
+      const res = await fetch(`${endpoint}/${materialId}`, {
         cache: "no-store",
       });
       const data = await res.json();
