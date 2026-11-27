@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { sendContactMessage } from "./actions";
 import WhatsAppFloatingButton from "./WhatsAppFloatingButton";
+import HeroDashboardMockup from "./HeroDashboardMockup";
 
 const WHATSAPP_URL =
   "https://wa.me/18293748878?text=" +
@@ -138,20 +139,35 @@ export default async function Home({
               </span>
             </span>
           </span>
-          <nav className="hidden items-center gap-7 text-sm text-gray-600 md:flex">
-            <a href="#areas" className="hover:text-gray-900">
+          <nav className="hidden items-center gap-1 text-sm text-gray-600 md:flex">
+            <a
+              href="#areas"
+              className="rounded-md px-3 py-2 transition-colors hover:bg-teal-50 hover:text-teal-700"
+            >
               Áreas
             </a>
-            <a href="#caracteristicas" className="hover:text-gray-900">
+            <a
+              href="#caracteristicas"
+              className="rounded-md px-3 py-2 transition-colors hover:bg-teal-50 hover:text-teal-700"
+            >
               Características
             </a>
-            <Link href="/precios" className="hover:text-gray-900">
+            <Link
+              href="/precios"
+              className="rounded-md px-3 py-2 transition-colors hover:bg-teal-50 hover:text-teal-700"
+            >
               Planes
             </Link>
-            <Link href="/empleos" className="hover:text-gray-900">
+            <Link
+              href="/empleos"
+              className="rounded-md px-3 py-2 transition-colors hover:bg-teal-50 hover:text-teal-700"
+            >
               Bolsa de empleos
             </Link>
-            <a href="#contacto" className="hover:text-gray-900">
+            <a
+              href="#contacto"
+              className="rounded-md px-3 py-2 transition-colors hover:bg-teal-50 hover:text-teal-700"
+            >
               Contacto
             </a>
           </nav>
@@ -186,7 +202,7 @@ export default async function Home({
               <br />
               <span className="text-teal-600">para empresas y</span>
               <br />
-              gestores de <span className="text-teal-600">outsourcing</span>
+              <span className="text-teal-600">gestores de outsourcing</span>
             </h1>
             <p className="mt-5 max-w-md text-lg text-gray-500">
               Simplifica, automatiza y centraliza todos los procesos de
@@ -194,6 +210,40 @@ export default async function Home({
               la salida, todo lo que necesitas para gestionar tu talento
               humano de forma eficiente, segura y profesional.
             </p>
+            <div className="mt-7 flex flex-wrap gap-6">
+              {[
+                {
+                  label: "Gestiona tu equipo fácilmente",
+                  icon: (
+                    <path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M10 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
+                  ),
+                },
+                {
+                  label: "Automatiza procesos",
+                  icon: <path d="M13 2L3 14h7l-1 8 10-12h-7z" strokeLinejoin="round" />,
+                },
+                {
+                  label: "Cumple con las normativas",
+                  icon: (
+                    <path d="M12 2l8 4v5c0 5-3.5 9-8 11-4.5-2-8-6-8-11V6l8-4zM9 12l2 2 4-4" strokeLinejoin="round" />
+                  ),
+                },
+                {
+                  label: "Impulsa la productividad",
+                  icon: <path d="M3 17l6-6 4 4 7-7M14 7h7v7" strokeLinejoin="round" />,
+                },
+              ].map((f) => (
+                <div key={f.label} className="flex w-24 flex-col items-center text-center">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-teal-50 text-teal-600">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                      {f.icon}
+                    </svg>
+                  </span>
+                  <span className="mt-2 text-xs font-medium text-slate-700">{f.label}</span>
+                </div>
+              ))}
+            </div>
+
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 href="/precios"
@@ -214,32 +264,7 @@ export default async function Home({
           </div>
 
           <div className="relative">
-            <div className="pointer-events-none absolute -right-16 -top-16 h-80 w-80 rounded-full bg-teal-50 blur-3xl" />
-            <svg
-              width="30"
-              height="30"
-              viewBox="0 0 24 24"
-              fill="#2dd4bf"
-              aria-hidden="true"
-              className="absolute right-10 -top-2 hidden sm:block"
-            >
-              <path d="M12 0l1.8 8.2L22 10l-8.2 1.8L12 20l-1.8-8.2L2 10l8.2-1.8z" />
-            </svg>
-
-            <div className="relative mx-auto max-w-xl">
-              <div className="overflow-hidden rounded-t-2xl border-[10px] border-b-0 border-slate-800 bg-slate-800 shadow-2xl">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/hero-dashboard.jpg"
-                  alt="Panel de People Onboarding RD mostrando los módulos de gestión humana"
-                  width={1568}
-                  height={709}
-                  className="block w-full"
-                />
-              </div>
-              <div className="h-4 rounded-b-xl bg-gradient-to-b from-slate-700 to-slate-800 shadow-lg" />
-              <div className="mx-auto h-1.5 w-28 rounded-b-md bg-slate-400/60" />
-            </div>
+            <HeroDashboardMockup />
           </div>
         </div>
       </section>
