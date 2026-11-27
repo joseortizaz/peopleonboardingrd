@@ -5,7 +5,7 @@ import { logout } from "../login/actions";
 import { Sidebar } from "./Sidebar";
 import { QuickSearch } from "./QuickSearch";
 import { UserMenu } from "./UserMenu";
-import { BellIcon } from "./icons";
+import Notifications from "./Notifications";
 
 export default async function AppLayout({
   children,
@@ -51,13 +51,15 @@ export default async function AppLayout({
             <QuickSearch isManager={isManager} myRole={tenant?.myRole ?? null} />
 
             <div className="flex shrink-0 items-center gap-3">
-              <button
-                type="button"
-                className="hidden h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 sm:flex"
-                aria-label="Notificaciones"
-              >
-                <BellIcon className="h-5 w-5" />
-              </button>
+              <Notifications
+                tenantId={tenant?.id ?? null}
+                accountId={tenant?.accountId ?? null}
+                userId={user?.id ?? null}
+                isManager={isManager}
+                isAccountAdmin={tenant?.myRole === "account_admin"}
+                isSuperAdmin={!!isSuperAdmin}
+                myRole={tenant?.myRole ?? null}
+              />
               <UserMenu
                 displayName={displayName}
                 roleLabel={roleLabel}
