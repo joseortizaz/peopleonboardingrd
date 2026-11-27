@@ -1,99 +1,86 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import PlanBuilder from "./PlanBuilder";
 
 export const metadata: Metadata = {
-  title: "Planes y precios",
+  title: "Planes",
   description:
-    "Conoce los planes de People Onboarding RD para gestionar nómina, reclutamiento, asistencia y beneficios de tu empresa en República Dominicana.",
+    "Construye el plan de People Onboarding RD que se ajuste a tu empresa: elige las funcionalidades que necesitas y recibe una propuesta a la medida de Narnia Tech Solution.",
   alternates: { canonical: "/precios" },
 };
 
-const currency = new Intl.NumberFormat("es-DO", {
-  style: "currency",
-  currency: "DOP",
-  maximumFractionDigits: 0,
-});
-
-type PublicPlan = {
-  id: string;
-  name: string;
-  price_reference: number | null;
-  billing_period: string;
-  description: string | null;
-  features: string[];
-};
-
-export default async function PreciosPage() {
-  const supabase = await createClient();
-
-  const { data: plans } = await supabase
-    .from("subscription_plans")
-    .select("id, name, price_reference, billing_period, description, features")
-    .eq("is_public", true)
-    .eq("archived", false)
-    .order("price_reference", { ascending: true, nullsFirst: true });
-
-  const typedPlans = (plans ?? []) as PublicPlan[];
-
+export default function PreciosPage() {
   return (
     <div className="min-h-screen bg-white px-6 py-16">
-      <div className="mx-auto max-w-4xl text-center">
-        <h1 className="text-3xl font-semibold text-gray-900">Planes</h1>
-        <p className="mt-3 text-gray-500">
-          Elige el plan que se ajuste a tu empresa. Puedes empezar hoy y
-          activar el pago desde tu panel una vez creada tu cuenta.
-        </p>
-      </div>
+      <div className="mx-auto max-w-5xl">
+        <Link href="/" className="text-sm text-gray-500 hover:text-gray-700">
+          ← Volver al inicio
+        </Link>
 
-      <div className="mx-auto mt-12 grid max-w-4xl gap-6 sm:grid-cols-2">
-        {typedPlans.map((plan) => (
-          <div
-            key={plan.id}
-            className="flex flex-col rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
-          >
-            <h2 className="text-lg font-semibold text-gray-900">{plan.name}</h2>
-            {plan.description && (
-              <p className="mt-1 text-sm text-gray-500">{plan.description}</p>
-            )}
-            <p className="mt-4 text-2xl font-semibold text-gray-900">
-              {plan.price_reference != null
-                ? currency.format(plan.price_reference)
-                : "A cotizar"}
-              {plan.price_reference != null && (
-                <span className="text-sm font-normal text-gray-400">
-                  {" "}
-                  / {plan.billing_period}
-                </span>
-              )}
-            </p>
-            <ul className="mt-5 flex-1 space-y-2 text-left text-sm text-gray-600">
-              {(plan.features ?? []).map((f, i) => (
-                <li key={i} className="flex items-start gap-2">
-                  <span className="mt-0.5 text-emerald-600">✓</span>
-                  <span>{f}</span>
-                </li>
-              ))}
-            </ul>
-            <Link
-              href="/login"
-              className="mt-6 rounded-md bg-gray-900 px-4 py-2 text-center text-sm font-medium text-white hover:bg-gray-800"
-            >
-              Comenzar
-            </Link>
-          </div>
-        ))}
-        {typedPlans.length === 0 && (
-          <p className="col-span-2 text-sm text-gray-400">
-            Aún no hay planes publicados.
+        <div className="mx-auto mt-6 max-w-2xl text-center">
+          <span className="text-xs font-bold tracking-[0.15em] text-teal-600">
+            PLANES A LA MEDIDA
+          </span>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-800 sm:text-4xl">
+            Construye el plan que satisfaga tus necesidades y las de tu
+            equipo
+          </h1>
+          <p className="mt-4 text-gray-500">
+            En lugar de forzarte a un paquete cerrado, elige las
+            funcionalidades que tu empresa realmente va a usar y arma, junto a
+            nuestro equipo, el plan que mejor se ajuste.
           </p>
-        )}
-      </div>
+        </div>
 
-      <p className="mx-auto mt-10 max-w-2xl text-center text-xs text-gray-400">
-        El pago se confirma manualmente por ahora — al crear tu cuenta podrás
-        solicitar el plan y ver las instrucciones para completar el pago.
-      </p>
+        {/* ===== 3 pasos ===== */}
+        <div className="mx-auto mt-14 grid max-w-4xl gap-6 sm:grid-cols-3">
+          {[
+            {
+              n: "1",
+              title: "Elige las funcionalidades que necesitas",
+              body: "Marca, debajo, las áreas de gestión humana que quieres activar para tu equipo.",
+            },
+            {
+              n: "2",
+              title: "Comunícate con nosotros",
+              body: "Escríbenos por correo o WhatsApp — tu selección ya viene incluida en el mensaje.",
+            },
+            {
+              n: "3",
+              title: "Recibe tu plan a la medida",
+              body: "El equipo de Narnia Tech Solution te contactará con el plan de pago que responda a tu solicitud.",
+            },
+          ].map((step) => (
+            <div
+              key={step.n}
+              className="rounded-xl border border-gray-200 p-6 text-center shadow-sm"
+            >
+              <span className="mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-sm font-semibold text-white">
+                {step.n}
+              </span>
+              <h2 className="mt-4 text-sm font-semibold text-gray-900">
+                {step.title}
+              </h2>
+              <p className="mt-2 text-sm text-gray-500">{step.body}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* ===== Selector de funcionalidades + CTA ===== */}
+        <div className="mx-auto mt-16 max-w-4xl">
+          <h2 className="text-center text-2xl font-semibold text-slate-800">
+            Funcionalidades disponibles
+          </h2>
+          <p className="mx-auto mt-2 max-w-xl text-center text-sm text-gray-500">
+            Esta selección es solo para orientar la conversación — no se
+            cobra ni se activa nada automáticamente.
+          </p>
+
+          <div className="mt-10">
+            <PlanBuilder />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
