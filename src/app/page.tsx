@@ -148,6 +148,9 @@ export default async function Home({
             <Link href="/precios" className="hover:text-gray-900">
               Planes
             </Link>
+            <Link href="/empleos" className="hover:text-gray-900">
+              Bolsa de empleos
+            </Link>
             <a href="#contacto" className="hover:text-gray-900">
               Contacto
             </a>
@@ -503,6 +506,9 @@ export default async function Home({
           <div className="flex items-center gap-5">
             <Link href="/precios" className="hover:text-gray-700">
               Planes
+            </Link>
+            <Link href="/empleos" className="hover:text-gray-700">
+              Bolsa de empleos
             </Link>
             <Link href="/privacidad" className="hover:text-gray-700">
               Política de Privacidad

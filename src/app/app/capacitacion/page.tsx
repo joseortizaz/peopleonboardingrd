@@ -51,9 +51,10 @@ const categorySuggestions = [
 export default async function CapacitacionPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; vista?: string }>;
 }) {
-  const { error } = await searchParams;
+  const { error, vista } = await searchParams;
+  const soloCertificados = vista === "certificados";
   const tenant = await getCurrentTenant();
   if (!tenant) redirect("/app/onboarding");
   if (!isManagerRole(tenant.myRole)) redirect("/app/mi-espacio");
@@ -308,16 +309,48 @@ export default async function CapacitacionPage({
       </div>
 
       <div className="mt-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-        <div className="border-b border-gray-100 px-6 py-4">
-          <h2 className="text-sm font-medium text-gray-700">Inscripciones</h2>
+        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+          <h2 className="text-sm font-medium text-gray-700">
+            {soloCertificados ? "Certificados emitidos" : "Inscripciones"}
+          </h2>
+          <div className="flex gap-2">
+            <Link
+              href="/app/capacitacion"
+              className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                !soloCertificados
+                  ? "border-gray-900 bg-gray-900 text-white"
+                  : "border-gray-300 text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              Todas
+            </Link>
+            <Link
+              href="/app/capacitacion?vista=certificados"
+              className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                soloCertificados
+                  ? "border-gray-900 bg-gray-900 text-white"
+                  : "border-gray-300 text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              Certificados emitidos
+            </Link>
+          </div>
         </div>
         <div className="divide-y divide-gray-100">
-          {(enrollments ?? []).length === 0 && (
+          {(soloCertificados
+            ? (enrollments ?? []).filter((e) => e.status === "completada")
+            : enrollments ?? []
+          ).length === 0 && (
             <p className="px-6 py-6 text-center text-sm text-gray-500">
-              Aún no hay empleados inscritos en cursos.
+              {soloCertificados
+                ? "Todavía no se ha emitido ningún certificado."
+                : "Aún no hay empleados inscritos en cursos."}
             </p>
           )}
-          {(enrollments ?? []).map((e) => {
+          {(soloCertificados
+            ? (enrollments ?? []).filter((e) => e.status === "completada")
+            : enrollments ?? []
+          ).map((e) => {
             const employeeName =
               (e.employees as unknown as { full_name: string } | null)?.full_name ?? "—";
             const course = e.training_courses as unknown as {
@@ -358,6 +391,16 @@ export default async function CapacitacionPage({
                       className="text-xs text-gray-600 hover:text-gray-900 hover:underline"
                     >
                       Certificado
+                    </a>
+                  )}
+                  {soloCertificados && e.status === "completada" && (
+                    <a
+                      href={`/verificar-certificado/${e.id}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs text-blue-700 hover:underline"
+                    >
+                      Verificar ↗
                     </a>
                   )}
                   <form action={deleteEnrollment.bind(null, e.id)}>
