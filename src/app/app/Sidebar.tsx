@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { MemberRole } from "@/lib/supabase/tenant";
 import { HomeIcon, MegaphoneIcon, HandshakeIcon, ChevronRightIcon, ShieldIcon, CogIcon, MenuIcon, CloseIcon } from "./icons";
 import { buildGroups, type NavGroupDef } from "@/lib/navConfig";
@@ -38,14 +39,55 @@ function GroupItem({
   const isActive = group.links.some((l) => pathname.startsWith(l.href));
   const Icon = group.icon;
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  // El menú lateral puede necesitar scroll vertical (overflow-y-auto en el
+  // <nav>), y eso obliga al navegador a recortar también el eje horizontal
+  // -- un submenú posicionado con "absolute" quedaba invisible y sin poder
+  // hacer clic. Para escaparle a ese recorte, el submenú se dibuja con
+  // "position: fixed" y coordenadas calculadas en píxeles, a través de un
+  // portal directo a <body> (así no es descendiente del contenedor con
+  // scroll). En móvil (ancho de pantalla < 1024px) no se usa portal: el
+  // submenú se dibuja en el flujo normal, como acordeón debajo del grupo.
+  const [mounted, setMounted] = useState(false);
+  const [coords, setCoords] = useState<{ top: number; left: number } | null>(null);
+
+  useEffect(() => setMounted(true), []);
+
+  function measureIfDesktop() {
+    if (typeof window !== "undefined" && window.innerWidth >= 1024 && buttonRef.current) {
+      const rect = buttonRef.current.getBoundingClientRect();
+      setCoords({ top: rect.top, left: rect.right + 8 });
+    } else {
+      setCoords(null);
+    }
+  }
 
   function openNow() {
     if (closeTimer.current) clearTimeout(closeTimer.current);
+    measureIfDesktop();
     setOpenKey(group.key);
   }
   function closeSoon() {
     closeTimer.current = setTimeout(() => setOpenKey(null), 150);
   }
+
+  function linkList() {
+    return group.links.map((link) => (
+      <Link
+        key={link.href}
+        href={link.href}
+        onClick={() => {
+          setOpenKey(null);
+          onNavigate?.();
+        }}
+        className={`block px-3.5 py-2 text-sm text-gray-700 ${styles.flyoutHover}`}
+      >
+        {link.label}
+      </Link>
+    ));
+  }
+
+  const useFixedFlyout = isOpen && mounted && coords !== null;
 
   return (
     <div
@@ -54,8 +96,12 @@ function GroupItem({
       onMouseLeave={closeSoon}
     >
       <button
+        ref={buttonRef}
         type="button"
-        onClick={() => setOpenKey(isOpen ? null : group.key)}
+        onClick={() => {
+          if (!isOpen) measureIfDesktop();
+          setOpenKey(isOpen ? null : group.key);
+        }}
         className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white/85 transition-colors hover:bg-white/5 ${
           isActive ? "bg-white/10 text-white" : ""
         }`}
@@ -69,27 +115,28 @@ function GroupItem({
         />
       </button>
 
-      {isOpen && (
+      {isOpen && !useFixedFlyout && (
         <div
-          className="relative z-30 mt-1 w-full rounded-xl border border-gray-200 bg-white py-1.5 shadow-xl lg:absolute lg:left-full lg:top-0 lg:mt-0 lg:ml-2 lg:w-60"
+          className="relative z-30 mt-1 w-full rounded-xl border border-gray-200 bg-white py-1.5 shadow-xl"
           onMouseEnter={openNow}
           onMouseLeave={closeSoon}
         >
-          {group.links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => {
-                setOpenKey(null);
-                onNavigate?.();
-              }}
-              className={`block px-3.5 py-2 text-sm text-gray-700 ${styles.flyoutHover}`}
-            >
-              {link.label}
-            </Link>
-          ))}
+          {linkList()}
         </div>
       )}
+
+      {useFixedFlyout &&
+        createPortal(
+          <div
+            className="z-30 w-60 rounded-xl border border-gray-200 bg-white py-1.5 shadow-xl"
+            style={{ position: "fixed", top: coords.top, left: coords.left }}
+            onMouseEnter={openNow}
+            onMouseLeave={closeSoon}
+          >
+            {linkList()}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
