@@ -117,6 +117,7 @@ function GroupItem({
 
       {isOpen && !useFixedFlyout && (
         <div
+          data-sidebar-flyout="true"
           className="relative z-30 mt-1 w-full rounded-xl border border-gray-200 bg-white py-1.5 shadow-xl"
           onMouseEnter={openNow}
           onMouseLeave={closeSoon}
@@ -128,6 +129,7 @@ function GroupItem({
       {useFixedFlyout &&
         createPortal(
           <div
+            data-sidebar-flyout="true"
             className="z-30 w-60 rounded-xl border border-gray-200 bg-white py-1.5 shadow-xl"
             style={{ position: "fixed", top: coords.top, left: coords.left }}
             onMouseEnter={openNow}
@@ -190,6 +192,13 @@ function SidebarContent({
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
+      const target = event.target as Element | null;
+      // Los submenús de escritorio se dibujan vía un portal directo a
+      // <body> (ver GroupItem) para no quedar recortados por el scroll del
+      // menú -- por eso no son descendientes de containerRef, y hay que
+      // excluirlos explícitamente aquí o un clic DENTRO del submenú se
+      // trataría como "afuera" y lo cerraría antes de poder navegar.
+      if (target?.closest?.('[data-sidebar-flyout="true"]')) return;
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setOpenKey(null);
       }
