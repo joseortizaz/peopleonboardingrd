@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { getVideoEmbedUrl } from "@/lib/video";
+import { sanitizeLessonHtml } from "@/lib/sanitizeLessonHtml";
 import { markLessonViewed, submitQuizAttempt } from "../../../capacitacion/actions";
 import DownloadMaterialButton from "../../../capacitacion/DownloadMaterialButton";
 
@@ -155,9 +156,14 @@ export default function CoursePlayer({
 
         {active.type === "lectura" && (
           <div className="mt-4">
-            <p className="whitespace-pre-wrap rounded-lg bg-gray-50 p-4 text-sm text-gray-700">
-              {active.content_text || "Sin contenido."}
-            </p>
+            {active.content_text ? (
+              <div
+                className="whitespace-pre-wrap rounded-lg bg-gray-50 p-4 text-sm text-gray-700 [&_li]:ml-5 [&_ol]:list-decimal [&_ul]:list-disc"
+                dangerouslySetInnerHTML={{ __html: sanitizeLessonHtml(active.content_text) }}
+              />
+            ) : (
+              <p className="rounded-lg bg-gray-50 p-4 text-sm text-gray-700">Sin contenido.</p>
+            )}
             {!active.completed && (
               <form action={markViewed} className="mt-4">
                 <button

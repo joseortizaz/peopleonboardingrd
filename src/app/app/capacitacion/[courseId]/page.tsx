@@ -13,10 +13,20 @@ import {
   deleteQuizQuestion,
   createQuizOption,
   deleteQuizOption,
+  updateCourse,
 } from "./actions";
 import { uploadLessonFile, deleteLessonFile } from "../actions";
 import DownloadMaterialButton from "../DownloadMaterialButton";
 import LessonForm from "./LessonForm";
+
+const categorySuggestions = [
+  "Liderazgo",
+  "Seguridad ocupacional",
+  "Servicio al cliente",
+  "Ventas",
+  "Técnico",
+  "Cumplimiento",
+];
 
 const TYPE_LABELS: Record<string, string> = {
   enlace: "Enlace",
@@ -126,6 +136,74 @@ export default async function CourseEditorPage({
         {course.counts_toward_infotep ? " · cuenta para INFOTEP" : ""}
         {course.description ? ` · ${course.description}` : ""}
       </p>
+
+      <details className="mt-3">
+        <summary className="cursor-pointer text-xs text-gray-500 hover:underline">
+          Editar curso (nombre, categoría, horas, INFOTEP, descripción)
+        </summary>
+        <form
+          action={updateCourse.bind(null, courseId, revalidateTo)}
+          className="mt-3 flex flex-wrap items-end gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+        >
+          <div>
+            <label className="block text-xs text-gray-500">Nombre</label>
+            <input
+              name="name"
+              type="text"
+              required
+              defaultValue={course.name}
+              className="mt-1 min-w-[200px] rounded-md border border-gray-300 px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-gray-500">Categoría</label>
+            <input
+              name="category"
+              type="text"
+              list="course-category-suggestions"
+              defaultValue={course.category ?? ""}
+              className="mt-1 min-w-[160px] rounded-md border border-gray-300 px-3 py-2 text-sm"
+            />
+            <datalist id="course-category-suggestions">
+              {categorySuggestions.map((c) => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
+          </div>
+          <div>
+            <label className="block text-xs text-gray-500">Duración (horas)</label>
+            <input
+              name="duration_hours"
+              type="number"
+              step="0.5"
+              min="0"
+              defaultValue={course.duration_hours}
+              className="mt-1 w-28 rounded-md border border-gray-300 px-3 py-2 text-sm"
+            />
+          </div>
+          <label className="flex items-center gap-2 text-xs text-gray-600">
+            <input
+              name="counts_toward_infotep"
+              type="checkbox"
+              defaultChecked={course.counts_toward_infotep}
+            />
+            Cuenta para INFOTEP
+          </label>
+          <input
+            name="description"
+            type="text"
+            placeholder="Descripción (opcional)"
+            defaultValue={course.description ?? ""}
+            className="min-w-[160px] flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm"
+          />
+          <button
+            type="submit"
+            className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+          >
+            Guardar cambios del curso
+          </button>
+        </form>
+      </details>
 
       {error && (
         <div className="mt-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">

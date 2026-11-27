@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { sanitizeLessonHtml } from "@/lib/sanitizeLessonHtml";
 
 function toNumberOrNull(v: FormDataEntryValue | null): number | null {
   const s = String(v ?? "").trim();
@@ -11,12 +12,46 @@ function toNumberOrNull(v: FormDataEntryValue | null): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+function toNumber(v: FormDataEntryValue | null): number {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+
 // =========================================================
 // Editor de curso: lecciones ordenadas (enlace / archivo / lectura /
 // evaluacion) y, dentro de las de tipo evaluacion, sus preguntas y
 // opciones. Mismo patron de CRUD directo via RLS que el resto del
 // modulo (sin RPC) -- ver claude/plan-robustecer-capacitacion.md.
 // =========================================================
+
+export async function updateCourse(courseId: string, revalidateTo: string, formData: FormData) {
+  const supabase = await createClient();
+
+  const name = String(formData.get("name") ?? "").trim();
+  if (!name) {
+    redirect(`${revalidateTo}?error=${encodeURIComponent("El nombre del curso es obligatorio")}`);
+  }
+
+  const { error } = await supabase
+    .from("training_courses")
+    .update({
+      name,
+      description: (String(formData.get("description") ?? "").trim() || null) as string | null,
+      category: (String(formData.get("category") ?? "").trim() || null) as string | null,
+      duration_hours: toNumber(formData.get("duration_hours")),
+      counts_toward_infotep: formData.get("counts_toward_infotep") === "on",
+    })
+    .eq("id", courseId);
+
+  if (error) {
+    redirect(`${revalidateTo}?error=${encodeURIComponent("No se pudo actualizar el curso: " + error.message)}`);
+  }
+
+  revalidatePath(revalidateTo);
+  revalidatePath("/app/capacitacion");
+  revalidatePath("/app/mi-espacio");
+  redirect(revalidateTo);
+}
 
 export async function createLesson(
   tenantId: string,
@@ -45,7 +80,8 @@ export async function createLesson(
     type,
     title,
     content_url: type === "enlace" ? String(formData.get("content_url") ?? "").trim() || null : null,
-    content_text: type === "lectura" ? String(formData.get("content_text") ?? "").trim() || null : null,
+    content_text:
+      type === "lectura" ? sanitizeLessonHtml(String(formData.get("content_text") ?? "")) || null : null,
     quiz_passing_pct: type === "evaluacion" ? toNumberOrNull(formData.get("quiz_passing_pct")) ?? 70 : 70,
     quiz_max_attempts: type === "evaluacion" ? toNumberOrNull(formData.get("quiz_max_attempts")) : null,
   });
@@ -72,7 +108,9 @@ export async function updateLesson(lessonId: string, revalidateTo: string, formD
     .update({
       title,
       content_url: (String(formData.get("content_url") ?? "").trim() || null) as string | null,
-      content_text: (String(formData.get("content_text") ?? "").trim() || null) as string | null,
+      content_text: (sanitizeLessonHtml(String(formData.get("content_text") ?? "")) || null) as
+        | string
+        | null,
       quiz_passing_pct: toNumberOrNull(formData.get("quiz_passing_pct")) ?? 70,
       quiz_max_attempts: toNumberOrNull(formData.get("quiz_max_attempts")),
     })

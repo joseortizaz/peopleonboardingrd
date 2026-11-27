@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import RichTextEditor from "./RichTextEditor";
 
 const TYPE_LABELS: Record<string, string> = {
   enlace: "Enlace",
@@ -76,13 +77,13 @@ export default function LessonForm({
       {type === "lectura" && (
         <div>
           <label className="block text-xs text-gray-500">Contenido de lectura</label>
-          <textarea
-            name="content_text"
-            rows={6}
-            defaultValue={defaultValues?.content_text ?? ""}
-            placeholder="Texto que verá el empleado directamente en pantalla"
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
-          />
+          <div className="mt-1">
+            <RichTextEditor
+              name="content_text"
+              defaultValue={defaultValues?.content_text}
+              placeholder="Texto que verá el empleado directamente en pantalla"
+            />
+          </div>
         </div>
       )}
 
