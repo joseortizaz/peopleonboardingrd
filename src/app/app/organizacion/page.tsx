@@ -139,7 +139,7 @@ export default async function OrganizacionPage({
   const createDepartmentForTenant = createDepartment.bind(null, tenant.id);
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold text-gray-900">

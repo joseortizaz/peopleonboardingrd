@@ -34,7 +34,7 @@ export default async function DesarrolloPage() {
   const hasEmployees = (employees ?? []).length > 0;
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <h1 className="text-xl font-semibold text-gray-900">
         Planes de desarrollo — {tenant.name}
       </h1>

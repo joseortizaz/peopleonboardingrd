@@ -23,7 +23,7 @@ export default async function SeguridadPage({
   const verifiedFactor = factorsData?.totp?.find((f) => f.status === "verified");
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-10">
+    <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
       <h1 className="text-xl font-semibold text-gray-900">Seguridad de la cuenta</h1>
       <p className="mt-1 text-sm text-gray-500">
         Verificación en dos pasos con una app de autenticación. Es opcional y

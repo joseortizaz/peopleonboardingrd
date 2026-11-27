@@ -115,7 +115,7 @@ export default async function CourseEditorPage({
   const lessonList = lessons ?? [];
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-10">
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <Link href="/app/capacitacion" className="text-xs text-gray-500 hover:underline">
         ← Volver al catálogo
       </Link>

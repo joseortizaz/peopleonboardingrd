@@ -10,6 +10,7 @@ export default function DownloadDocumentButton({
   label?: string;
 }) {
   const [loading, setLoading] = useState(false);
+  const [viewing, setViewing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleDownload() {
@@ -43,8 +44,35 @@ export default function DownloadDocumentButton({
     }
   }
 
+  async function handleView() {
+    setViewing(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/documentos/${documentId}?mode=inline`, {
+        cache: "no-store",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error ?? `No se pudo abrir (HTTP ${res.status})`);
+      }
+      window.open(data.url, "_blank", "noopener,noreferrer");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo abrir");
+    } finally {
+      setViewing(false);
+    }
+  }
+
   return (
     <span className="inline-flex items-center gap-2">
+      <button
+        type="button"
+        onClick={handleView}
+        disabled={viewing}
+        className="text-xs text-gray-600 hover:text-gray-900 hover:underline disabled:opacity-50"
+      >
+        {viewing ? "Abriendo..." : "Ver en línea"}
+      </button>
       <button
         type="button"
         onClick={handleDownload}

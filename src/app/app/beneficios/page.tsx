@@ -133,7 +133,7 @@ export default async function BeneficiosPage({
   const createTypeForTenant = createBenefitType.bind(null, tenant.id);
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-10">
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <h1 className="text-xl font-semibold text-gray-900">Beneficios — {tenant.name}</h1>
       <p className="mt-1 text-sm text-gray-500">
         Catálogo de beneficios, asignación por empleado y costo total de compensación.

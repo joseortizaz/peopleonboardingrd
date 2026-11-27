@@ -149,7 +149,8 @@ export default async function EmpleadosPage({
       </div>
 
       <div className="mt-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[900px] text-sm">
           <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
             <tr>
               <th className="px-4 py-2">Nombre</th>
@@ -295,6 +296,7 @@ export default async function EmpleadosPage({
             })}
           </tbody>
         </table>
+      </div>
       </div>
     </div>
   );

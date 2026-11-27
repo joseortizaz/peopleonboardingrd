@@ -133,7 +133,7 @@ export default async function CoursePlayerPage({
   }));
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-10">
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <Link href="/app/mi-espacio" className="text-xs text-gray-500 hover:underline">
         ← Volver a Mi espacio
       </Link>

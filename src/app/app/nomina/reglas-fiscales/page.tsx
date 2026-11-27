@@ -63,7 +63,7 @@ export default async function ReglasFiscalesPage() {
     });
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-10">
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <Link href="/app/nomina" className="text-sm text-gray-500 hover:underline">
         ← Nómina
       </Link>

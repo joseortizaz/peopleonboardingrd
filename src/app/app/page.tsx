@@ -243,22 +243,70 @@ export default async function AppHomePage() {
       .limit(5),
   ]);
 
-  let subscriptionCard: { planName: string; status: string } | null = null;
+  type SubscriptionNotice = {
+    kind: "prueba" | "aviso_renovacion" | "vencido_gracia";
+    days: number;
+  };
+  let subscriptionCard:
+    | { planName: string; status: string; notice: SubscriptionNotice | null }
+    | null = null;
   if (tenant.myRole === "account_admin") {
     const { data: sub } = await supabase
       .from("account_subscriptions")
-      .select("status, subscription_plans(name)")
+      .select("status, end_date, is_trial, subscription_plans(name, billing_period)")
       .eq("account_id", tenant.accountId)
       .maybeSingle();
     if (sub) {
-      const plan = sub.subscription_plans as unknown as { name: string } | null;
-      subscriptionCard = { planName: plan?.name ?? "sin plan", status: sub.status as string };
+      const plan = sub.subscription_plans as unknown as
+        | { name: string; billing_period: string }
+        | null;
+      const isTrial = Boolean(sub.is_trial);
+      const billingPeriod = plan?.billing_period ?? "mensual";
+      // Aviso de renovacion: 5 dias antes si es mensual, 30 si es anual
+      // (mismo criterio para el periodo de gracia tras vencer, ver
+      // is_my_access_blocked_by_subscription en la migracion 0046). La
+      // prueba gratuita no tiene umbral -- se muestra siempre que quede
+      // al menos un dia.
+      const avisoDays = billingPeriod === "anual" ? 30 : 5;
+      let notice: SubscriptionNotice | null = null;
+      if (sub.end_date) {
+        const msPerDay = 24 * 60 * 60 * 1000;
+        const daysRemaining = Math.ceil(
+          (new Date(sub.end_date + "T00:00:00").getTime() -
+            new Date(today + "T00:00:00").getTime()) /
+            msPerDay
+        );
+        if (isTrial) {
+          if (daysRemaining >= 0) notice = { kind: "prueba", days: daysRemaining };
+        } else if (daysRemaining >= 0 && daysRemaining <= avisoDays) {
+          notice = { kind: "aviso_renovacion", days: daysRemaining };
+        } else if (daysRemaining < 0) {
+          notice = { kind: "vencido_gracia", days: -daysRemaining };
+        }
+      }
+      subscriptionCard = {
+        planName: plan?.name ?? (isTrial ? "Prueba gratuita" : "sin plan"),
+        status: sub.status as string,
+        notice,
+      };
     }
   }
   const subStatusLabel: Record<string, string> = {
     activa: "Activa",
     suspendida: "Suspendida",
     cancelada: "Cancelada",
+  };
+  const subscriptionNoticeStyle: Record<SubscriptionNotice["kind"], string> = {
+    prueba: "border-sky-200 bg-sky-50 text-sky-800",
+    aviso_renovacion: "border-amber-200 bg-amber-50 text-amber-800",
+    vencido_gracia: "border-red-200 bg-red-50 text-red-800",
+  };
+  const subscriptionNoticeText: Record<SubscriptionNotice["kind"], (days: number) => string> = {
+    prueba: (d) => `Quedan ${d} día(s) de tu prueba gratuita.`,
+    aviso_renovacion: (d) =>
+      `Tu plan vence en ${d} día(s). Renueva pronto para no perder acceso.`,
+    vencido_gracia: (d) =>
+      `Tu plan venció hace ${d} día(s). Pronto las funciones principales dejarán de funcionar si no renuevas.`,
   };
 
   const isOutsourcingAgency = account?.kind === "outsourcing_agency";
@@ -345,6 +393,16 @@ export default async function AppHomePage() {
           </span>
         )}
       </div>
+
+      {subscriptionCard?.notice && (
+        <div
+          className={`mt-4 rounded-xl border px-4 py-3 text-sm font-medium ${
+            subscriptionNoticeStyle[subscriptionCard.notice.kind]
+          }`}
+        >
+          {subscriptionNoticeText[subscriptionCard.notice.kind](subscriptionCard.notice.days)}
+        </div>
+      )}
 
       {/* KPIs */}
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

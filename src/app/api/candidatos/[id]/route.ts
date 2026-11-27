@@ -4,10 +4,11 @@ import { createClient } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+  const inline = new URL(request.url).searchParams.get("mode") === "inline";
   const supabase = await createClient();
 
   const { data: candidate } = await supabase
@@ -20,11 +21,16 @@ export async function GET(
     return NextResponse.json({ error: "CV no encontrado" }, { status: 404 });
   }
 
+  // Sin la opcion `download`, Supabase Storage devuelve el objeto con
+  // Content-Disposition: inline -- el navegador lo abre en su propio
+  // visor de PDF en vez de forzar la descarga.
   const { data: signed, error } = await supabase.storage
     .from("candidate-resumes")
-    .createSignedUrl(candidate.resume_url, 60, {
-      download: candidate.resume_file_name ?? undefined,
-    });
+    .createSignedUrl(
+      candidate.resume_url,
+      60,
+      inline ? undefined : { download: candidate.resume_file_name ?? undefined }
+    );
 
   if (error || !signed) {
     return NextResponse.json(

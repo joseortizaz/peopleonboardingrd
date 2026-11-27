@@ -1,19 +1,24 @@
-import { createHash } from "crypto";
 import { NextResponse } from "next/server";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import QRCode from "qrcode";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
+const SITE_URL = "https://www.peopleonboardingrd.com";
+
 // Certificado de capacitacion v1: se genera al vuelo (sin PDF
 // almacenado) a partir de una inscripcion ya completada. No requiere
-// tabla ni migracion nueva -- solo lee training_enrollments, cuya RLS
-// (0018_capacitacion.sql) ya permite ver la inscripcion tanto a la
-// gestion del tenant como al propio empleado dueno, igual que el
-// patron de /api/documentos/[id]. El "codigo de verificacion" es un
-// hash corto y determinista (id + fecha de finalizacion), no un
-// registro nuevo -- suficiente para v1 sin depender de un proveedor
-// externo de firma/certificacion.
+// tabla ni migracion nueva para el certificado en si -- solo lee
+// training_enrollments, cuya RLS (0018_capacitacion.sql) ya permite
+// ver la inscripcion tanto a la gestion del tenant como al propio
+// empleado dueno, igual que el patron de /api/documentos/[id].
+//
+// El codigo QR apunta a /verificar-certificado/[enrollmentId], pagina
+// publica respaldada por la funcion security definer
+// get_public_certificate (migracion 0045) -- el propio id de la
+// inscripcion (uuid, no adivinable) es el codigo de verificacion, sin
+// necesidad de un hash ni una tabla de certificados aparte.
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -64,15 +69,18 @@ export async function GET(
     { year: "numeric", month: "long", day: "numeric" }
   );
 
-  const verificationCode = createHash("sha256")
-    .update(`${enrollment.id}|${enrollment.completed_at}`)
-    .digest("hex")
-    .slice(0, 12)
-    .toUpperCase();
+  const verifyUrl = `${SITE_URL}/verificar-certificado/${enrollment.id}`;
+  const qrDataUrl = await QRCode.toDataURL(verifyUrl, {
+    margin: 1,
+    width: 240,
+    color: { dark: "#1a1a1a", light: "#ffffff" },
+  });
+  const qrPngBytes = Buffer.from(qrDataUrl.split(",")[1], "base64");
 
   const pdf = await PDFDocument.create();
   const page = pdf.addPage([841.89, 595.28]); // A4 horizontal
   const { width, height } = page.getSize();
+  const qrImage = await pdf.embedPng(qrPngBytes);
 
   const fontRegular = await pdf.embedFont(StandardFonts.Helvetica);
   const fontBold = await pdf.embedFont(StandardFonts.HelveticaBold);
@@ -163,13 +171,34 @@ export async function GET(
     9,
     rgb(0.5, 0.5, 0.5)
   );
-  centerText(
-    `Código de verificación: ${verificationCode}`,
-    58,
-    fontRegular,
-    9,
-    rgb(0.5, 0.5, 0.5)
-  );
+
+  // Código QR de verificación, esquina inferior izquierda -- no
+  // interfiere con el texto centrado de arriba.
+  const qrSize = 64;
+  const qrX = 56;
+  const qrY = 48;
+  page.drawImage(qrImage, { x: qrX, y: qrY, width: qrSize, height: qrSize });
+  page.drawText("Verifica este certificado", {
+    x: qrX + qrSize + 10,
+    y: qrY + 38,
+    size: 8,
+    font: fontBold,
+    color: rgb(0.3, 0.3, 0.3),
+  });
+  page.drawText("escaneando el código QR o visitando:", {
+    x: qrX + qrSize + 10,
+    y: qrY + 26,
+    size: 8,
+    font: fontRegular,
+    color: rgb(0.4, 0.4, 0.4),
+  });
+  page.drawText(verifyUrl.replace("https://", ""), {
+    x: qrX + qrSize + 10,
+    y: qrY + 14,
+    size: 8,
+    font: fontRegular,
+    color: rgb(0.2, 0.2, 0.6),
+  });
 
   const bytes = await pdf.save();
   const safeCourseName = (course?.name ?? "curso").replace(/[^a-zA-Z0-9-_]+/g, "_");

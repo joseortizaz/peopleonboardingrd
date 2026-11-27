@@ -66,7 +66,7 @@ export default async function EncuestaDetailPage({
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-10">
+    <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold text-gray-900">{survey.title}</h1>
         <span

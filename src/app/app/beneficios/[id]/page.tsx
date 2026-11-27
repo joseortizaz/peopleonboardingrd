@@ -74,7 +74,7 @@ export default async function BenefitAssignmentDetailPage({
   const addDependentForAssignment = addDependent.bind(null, id);
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-10">
+    <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
       <Link href="/app/beneficios" className="text-sm text-gray-500 hover:underline">
         ← Beneficios
       </Link>

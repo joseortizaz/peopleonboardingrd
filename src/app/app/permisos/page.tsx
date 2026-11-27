@@ -44,7 +44,7 @@ export default async function PermisosPage({
     .order("created_at", { ascending: false });
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <h1 className="text-xl font-semibold text-gray-900">
         Vacaciones y permisos — {tenant.name}
       </h1>

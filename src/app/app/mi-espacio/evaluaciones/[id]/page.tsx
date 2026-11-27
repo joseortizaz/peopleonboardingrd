@@ -69,7 +69,7 @@ export default async function MiEvaluacionDetailPage({
   const totalWeight = (competencies ?? []).reduce((sum, c) => sum + c.weight, 0);
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-10">
+    <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
       <Link
         href="/app/mi-espacio"
         className="text-sm text-gray-500 hover:underline"

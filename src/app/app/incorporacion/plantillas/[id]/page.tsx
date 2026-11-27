@@ -44,7 +44,7 @@ export default async function OnboardingTemplateDetailPage({
   const removeTemplate = deleteOnboardingTemplate.bind(null, template.id);
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-10">
+    <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
       <Link
         href="/app/incorporacion/plantillas"
         className="text-sm text-gray-500 hover:underline"
@@ -109,7 +109,8 @@ export default async function OnboardingTemplateDetailPage({
       </div>
 
       <div className="mt-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
             <tr>
               <th className="px-4 py-2">Día</th>
@@ -156,6 +157,7 @@ export default async function OnboardingTemplateDetailPage({
             })}
           </tbody>
         </table>
+      </div>
       </div>
     </div>
   );

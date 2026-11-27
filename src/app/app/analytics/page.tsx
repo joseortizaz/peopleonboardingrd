@@ -186,7 +186,7 @@ export default async function AnalyticsPage() {
     .slice(0, 10);
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <h1 className="text-xl font-semibold text-gray-900">
         People analytics — {tenant.name}
       </h1>

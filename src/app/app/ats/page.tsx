@@ -42,7 +42,7 @@ export default async function AtsPage() {
     departments?.find((d) => d.id === id)?.name ?? "—";
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-10">
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <h1 className="text-xl font-semibold text-gray-900">
         Reclutamiento — {tenant.name}
       </h1>

@@ -180,7 +180,7 @@ export default async function MiEspacioPage({
 
   if (!employee) {
     return (
-      <div className="mx-auto max-w-2xl px-6 py-10">
+      <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
         <h1 className="text-xl font-semibold text-gray-900">Mi espacio</h1>
         <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-800">
           Tu cuenta aún no está vinculada a un registro de empleado en{" "}
@@ -313,7 +313,7 @@ export default async function MiEspacioPage({
   const revalidateTo = "/app/mi-espacio";
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-10">
+    <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
       <h1 className="text-xl font-semibold text-gray-900">Mi espacio</h1>
       <p className="mt-1 text-sm text-gray-500">{tenant.name}</p>
 

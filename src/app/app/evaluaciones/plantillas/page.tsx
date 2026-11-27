@@ -19,7 +19,7 @@ export default async function PlantillasPage() {
   const createTemplateForTenant = createTemplate.bind(null, tenant.id);
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <Link href="/app/evaluaciones" className="text-sm text-gray-500 hover:underline">
         ← Evaluaciones
       </Link>

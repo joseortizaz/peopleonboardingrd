@@ -105,7 +105,7 @@ export default async function FacturacionPage({
   const hasPendingRequest = typedRequests.some((r) => r.status === "pendiente");
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <Link href="/app" className="text-sm text-gray-500 hover:underline">
         ← Inicio
       </Link>

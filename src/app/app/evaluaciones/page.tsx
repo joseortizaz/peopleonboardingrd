@@ -46,7 +46,7 @@ export default async function EvaluacionesPage() {
   const hasTemplates = (templates ?? []).length > 0;
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold text-gray-900">
           Evaluación de desempeño — {tenant.name}

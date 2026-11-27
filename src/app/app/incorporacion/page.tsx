@@ -40,7 +40,7 @@ export default async function IncorporacionPage() {
   const today = new Date().toISOString().slice(0, 10);
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold text-gray-900">
           Incorporación — {tenant.name}

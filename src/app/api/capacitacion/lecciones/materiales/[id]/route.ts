@@ -4,10 +4,11 @@ import { createClient } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+  const inline = new URL(request.url).searchParams.get("mode") === "inline";
   const supabase = await createClient();
 
   const { data: file } = await supabase
@@ -25,7 +26,11 @@ export async function GET(
 
   const { data: signed, error } = await supabase.storage
     .from("training-materials")
-    .createSignedUrl(file.storage_path, 60, { download: file.file_name });
+    .createSignedUrl(
+      file.storage_path,
+      60,
+      inline ? undefined : { download: file.file_name }
+    );
 
   if (error || !signed) {
     return NextResponse.json(
