@@ -131,6 +131,13 @@ export default async function SuperAdminPage({
         Ver auditoría del sistema — acciones de todas las empresas →
       </Link>
 
+      <Link
+        href="/app/superadmin/prospectos"
+        className="mt-3 inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-900 shadow-sm hover:bg-gray-50"
+      >
+        Enviar presentación a un potencial cliente →
+      </Link>
+
       {error && (
         <div className="mt-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {error}
