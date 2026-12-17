@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { sendContactMessage } from "./actions";
 import WhatsAppFloatingButton from "./WhatsAppFloatingButton";
-import HeroDashboardMockup from "./HeroDashboardMockup";
 import {
   RecruitmentIcon,
   OnboardingIcon,
@@ -326,8 +325,20 @@ export default async function Home({
             </div>
           </div>
 
-          <div className="relative">
-            <HeroDashboardMockup />
+          <div className="relative mx-auto max-w-xl">
+            {/* Demostración animada del panel real (mismos datos de ejemplo
+               que usaba el mockup estático anterior), grabada como video
+               silencioso para reemplazar la imagen fija. */}
+            <video
+              src="/hero-dashboard-demo.mp4"
+              poster="/hero-dashboard-demo-poster.jpg"
+              autoPlay
+              loop
+              muted
+              playsInline
+              aria-hidden="true"
+              className="w-full"
+            />
           </div>
         </div>
       </section>
