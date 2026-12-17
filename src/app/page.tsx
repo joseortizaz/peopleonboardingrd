@@ -2,6 +2,25 @@ import Link from "next/link";
 import { sendContactMessage } from "./actions";
 import WhatsAppFloatingButton from "./WhatsAppFloatingButton";
 import HeroDashboardMockup from "./HeroDashboardMockup";
+import {
+  RecruitmentIcon,
+  OnboardingIcon,
+  OrgChartIcon,
+  EmployeesIcon,
+  OffboardingIcon,
+  PayrollIcon,
+  BenefitsIcon,
+  AttendanceIcon,
+  LeaveIcon,
+  PerformanceIcon,
+  TrainingIcon,
+  CommunicationIcon,
+  SurveysIcon,
+  AnalyticsIcon,
+  DocumentsIcon,
+  ClientPortalIcon,
+  BillingIcon,
+} from "./AreaIcons";
 
 const WHATSAPP_URL =
   "https://wa.me/18293748878?text=" +
@@ -35,59 +54,103 @@ const BORDER: Record<Dot, string> = {
   violet: "border-t-violet-400",
 };
 
+// Fondo + color de ícono por categoría (círculo detrás de cada ícono de
+// módulo). Clases escritas literalmente por la misma razón que DOT/BORDER.
+const ICON_BG: Record<Dot, string> = {
+  indigo: "bg-indigo-100 text-indigo-600",
+  emerald: "bg-emerald-100 text-emerald-600",
+  amber: "bg-amber-100 text-amber-600",
+  rose: "bg-rose-100 text-rose-600",
+  sky: "bg-sky-100 text-sky-600",
+  teal: "bg-teal-100 text-teal-600",
+  violet: "bg-violet-100 text-violet-600",
+};
+
+// Columnas del grid en escritorio según la cantidad de módulos de la
+// categoría, para que cada fila de tarjetas quede ajustada (no sobran
+// huecos). Clases escritas literalmente para que Tailwind las detecte.
+const LG_COLS: Record<number, string> = {
+  2: "lg:grid-cols-2",
+  3: "lg:grid-cols-3",
+  4: "lg:grid-cols-4",
+  5: "lg:grid-cols-5",
+};
+
+type Tier = "integrados" | "adicionales";
+
+const TIER_LABEL: Record<Tier, string> = {
+  integrados: "Módulos integrados",
+  adicionales: "Módulos adicionales",
+};
+
+type IconComponent = typeof RecruitmentIcon;
+
 const MODULE_GROUPS: {
   title: string;
   accent: Dot;
-  modules: { name: string; description: string }[];
+  tier: Tier;
+  modules: { name: string; description: string; icon: IconComponent }[];
 }[] = [
   {
     title: "Talento y ciclo de vida",
     accent: "indigo",
+    tier: "integrados",
     modules: [
-      { name: "Reclutamiento (ATS)", description: "Vacantes, candidatos y pipeline de selección." },
-      { name: "Incorporación", description: "Plan de incorporación 30-60-90 para cada nuevo ingreso." },
-      { name: "Estructura organizacional", description: "Departamentos y jerarquía de tu empresa." },
-      { name: "Empleados", description: "Registro base de colaboradores y autoservicio." },
-      { name: "Bajas", description: "Checklist de salida y cálculo de referencia de liquidación." },
+      { name: "Reclutamiento (ATS)", description: "Vacantes, candidatos y pipeline de selección.", icon: RecruitmentIcon },
+      { name: "Incorporación", description: "Plan de incorporación 30-60-90 para cada nuevo ingreso.", icon: OnboardingIcon },
+      { name: "Estructura organizacional", description: "Departamentos y jerarquía de tu empresa.", icon: OrgChartIcon },
+      { name: "Empleados", description: "Registro base de colaboradores y autoservicio.", icon: EmployeesIcon },
+      { name: "Bajas", description: "Checklist de salida y cálculo de referencia de liquidación.", icon: OffboardingIcon },
     ],
   },
   {
     title: "Nómina y compensación",
     accent: "emerald",
+    tier: "integrados",
     modules: [
-      { name: "Nómina", description: "Periodos de nómina con SFS, AFP, INFOTEP e ISR de referencia." },
-      { name: "Beneficios", description: "Catálogo, asignación y auto-inscripción del empleado." },
-      { name: "Asistencia", description: "Horarios, marcaje web y geolocalización con foto." },
-      { name: "Permisos", description: "Solicitudes de vacaciones y permisos por aprobar." },
+      { name: "Nómina", description: "Periodos de nómina con SFS, AFP, INFOTEP e ISR de referencia.", icon: PayrollIcon },
+      { name: "Beneficios", description: "Catálogo, asignación y auto-inscripción del empleado.", icon: BenefitsIcon },
+      { name: "Asistencia", description: "Horarios, marcaje web y geolocalización con foto.", icon: AttendanceIcon },
+      { name: "Permisos", description: "Solicitudes de vacaciones y permisos por aprobar.", icon: LeaveIcon },
     ],
   },
   {
     title: "Desempeño y desarrollo",
     accent: "rose",
+    tier: "adicionales",
     modules: [
-      { name: "Evaluación de desempeño", description: "Plantillas de competencias y evaluaciones 90°/180°/360°." },
-      { name: "Capacitación", description: "Catálogo de cursos, inscripciones y horas INFOTEP." },
+      { name: "Evaluación de desempeño", description: "Plantillas de competencias y evaluaciones 90°/180°/360°.", icon: PerformanceIcon },
+      { name: "Capacitación", description: "Catálogo de cursos, inscripciones y horas INFOTEP.", icon: TrainingIcon },
     ],
   },
   {
     title: "Cultura y analítica",
     accent: "sky",
+    tier: "adicionales",
     modules: [
-      { name: "Comunicación", description: "Tablón de anuncios y reconocimientos entre compañeros." },
-      { name: "Encuestas", description: "Clima laboral con respuestas anónimas." },
-      { name: "People analytics", description: "Rotación de personal y costo de nómina por periodo." },
+      { name: "Comunicación", description: "Tablón de anuncios y reconocimientos entre compañeros.", icon: CommunicationIcon },
+      { name: "Encuestas", description: "Clima laboral con respuestas anónimas.", icon: SurveysIcon },
+      { name: "People analytics", description: "Rotación de personal y costo de nómina por periodo.", icon: AnalyticsIcon },
     ],
   },
   {
     title: "Documentos y multi-empresa",
     accent: "amber",
+    tier: "adicionales",
     modules: [
-      { name: "Documentos", description: "Expediente digital con firma electrónica y vencimientos." },
-      { name: "Portal del cliente", description: "Vista de solo lectura para tu cliente de outsourcing." },
-      { name: "Facturación", description: "Plan activo, historial y estado de pago." },
+      { name: "Documentos", description: "Expediente digital con firma electrónica y vencimientos.", icon: DocumentsIcon },
+      { name: "Portal del cliente", description: "Vista de solo lectura para tu cliente de outsourcing.", icon: ClientPortalIcon },
+      { name: "Facturación", description: "Plan activo, historial y estado de pago.", icon: BillingIcon },
     ],
   },
 ];
+
+// Para saber, al renderizar, si hay que mostrar el rótulo de nivel
+// ("Módulos integrados" / "Módulos adicionales") antes de cada categoría.
+const RENDER_GROUPS = MODULE_GROUPS.map((group, i) => ({
+  ...group,
+  showTierLabel: i === 0 || MODULE_GROUPS[i - 1].tier !== group.tier,
+}));
 
 export default async function Home({
   searchParams,
@@ -374,22 +437,37 @@ export default async function Home({
             </p>
           </div>
 
-          <div className="mt-12 space-y-10">
-            {MODULE_GROUPS.map((group) => (
+          <div className="mt-12 space-y-12">
+            {RENDER_GROUPS.map((group) => (
               <div key={group.title}>
-                <h3 className="text-sm font-semibold uppercase tracking-wide text-gray-400">
+                {group.showTierLabel && (
+                  <p className="mb-5 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.15em] text-teal-600">
+                    <span className="h-1.5 w-1.5 rounded-full bg-teal-500" />
+                    {TIER_LABEL[group.tier]}
+                  </p>
+                )}
+                <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-gray-700">
+                  <span className={`h-1.5 w-1.5 rounded-full ${DOT[group.accent]}`} />
                   {group.title}
                 </h3>
-                <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {group.modules.map((m) => (
-                    <div
-                      key={m.name}
-                      className={`rounded-xl border border-gray-200 border-t-4 bg-white p-5 shadow-sm ${BORDER[group.accent]}`}
-                    >
-                      <h4 className="font-medium text-gray-900">{m.name}</h4>
-                      <p className="mt-1 text-sm text-gray-500">{m.description}</p>
-                    </div>
-                  ))}
+                <div className={`mt-4 grid gap-4 sm:grid-cols-2 ${LG_COLS[group.modules.length] ?? "lg:grid-cols-3"}`}>
+                  {group.modules.map((m) => {
+                    const Icon = m.icon;
+                    return (
+                      <div
+                        key={m.name}
+                        className={`rounded-xl border border-gray-200 border-t-4 bg-white p-5 shadow-sm ${BORDER[group.accent]}`}
+                      >
+                        <span
+                          className={`mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full ${ICON_BG[group.accent]}`}
+                        >
+                          <Icon className="h-5 w-5" />
+                        </span>
+                        <h4 className="font-medium text-gray-900">{m.name}</h4>
+                        <p className="mt-1 text-sm text-gray-500">{m.description}</p>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             ))}
